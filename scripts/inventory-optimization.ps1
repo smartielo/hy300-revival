@@ -12,8 +12,7 @@ $adbPrefix = @()
 if ($Serial) { $adbPrefix = @('-s', $Serial) }
 
 function Invoke-AdbRead {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
-    & adb @adbPrefix @Arguments 2>&1
+    & adb @adbPrefix @args 2>&1
 }
 
 $content = @(

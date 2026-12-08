@@ -17,10 +17,14 @@ O diagnóstico registra fabricante/modelo declarados, `BOARD`, `HARDWARE`, `SOC_
 
 Execute `scripts/collect-diagnostics.ps1` e anexe o relatório ao investigar uma nova variante. Antes de adicionar uma integração de fabricante, confirme por `cmd package resolve-activity` ou `dumpsys package` que o componente é exportado e iniciável sem privilégio.
 
-## Matriz a preencher em hardware real
+## Matriz de hardware
 
 | Variante | Android/API | SoC/ABI | RAM | Resolução | Configurações | HDMI | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Unidade da referência | 11/30 | H713/armeabi-v7a | low_ram | 1280×720 | `com.htc.htcsettings` | `com.softwinner.awlivetv` | referência externa |
-| Dispositivo de teste A | pendente | pendente | pendente | pendente | pendente | pendente | não testado |
+| Unidade física 2026-12-08 | 11/30 | `sun50iw12p1`/armeabi-v7a | 954316 kB, `low_ram` | 1280×720 @ 250 dpi | componente HTC resolvido | componente Softwinner resolvido | validação inicial |
 | Dispositivo de teste B | pendente | pendente | pendente | pendente | pendente | pendente | não testado |
+
+Na unidade física, o fabricante/modelo declarados são `askey`/`HY300`, a placa é `exdroid` e o kernel é `5.4.99`. O firmware não preenche `ro.soc.model`; portanto, o projeto registra `sun50iw12p1` como identificador de hardware e não deduz um modelo comercial de SoC. O armazenamento de dados anunciou 3,8 GiB, com cerca de 551 MiB livres no momento da coleta.
+
+“Componente resolvido” significa que o Package Manager encontrou uma activity exportada. Configurações, Projeção e HDMI ainda precisam de teste visual pelo usuário antes de serem considerados funcionais, pois abrir HDMI pode trocar a fonte ativa.

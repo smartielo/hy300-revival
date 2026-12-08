@@ -8,3 +8,4 @@
 - O launcher ainda não recebe eventos de instalação durante a mesma sessão; voltar ao HOME recarrega favoritos, mas uma reinicialização da activity pode ser necessária para atualizar a grade.
 - Ícones fornecidos por apps podem ter baixa qualidade ou proporções inadequadas para TV.
 - Não há coleta automática de crash/logcat, por privacidade e custo de memória.
+- Alguns firmwares sintetizam o clique de OK antes de entregar o evento de long-press. O launcher consome as teclas de ativação e diferencia clique curto/longo explicitamente; isso foi validado via ADB em uma unidade, mas controles físicos de outras variantes ainda precisam de teste.

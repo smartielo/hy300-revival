@@ -76,7 +76,7 @@ Para testar no aparelho, siga [`docs/HARDWARE_VALIDATION.md`](docs/HARDWARE_VALI
 
 ## Estado e limites
 
-O código compila e os testes locais cobrem formatação, categorias de compatibilidade e ordenação. A integração com fabricante, navegação DPAD real, consumo de RAM/GPU, Widevine e comportamento como HOME ainda precisam ser validados em hardware. Consulte [`docs/INITIAL_REPORT.md`](docs/INITIAL_REPORT.md) e [`ROADMAP.md`](ROADMAP.md).
+O código compila e os testes locais cobrem formatação, categorias de compatibilidade e ordenação. Em uma unidade física Android 11/armeabi-v7a já foram validados instalação, abertura, navegação DPAD por ADB, clique curto, favoritos por long-press, coleta sanitizada e baseline debug. Controle remoto físico, telas do fabricante, HDMI, Widevine, GPU e comportamento como HOME padrão ainda precisam de validação. Consulte [`docs/INITIAL_REPORT.md`](docs/INITIAL_REPORT.md) e [`ROADMAP.md`](ROADMAP.md).
 
 ## Licença
 

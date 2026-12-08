@@ -17,13 +17,17 @@
 - Não acessa a rede, não envia telemetria e não coleta logs automaticamente.
 - Não afirma que versões de WebView/Play Services estão atualizadas sem fonte externa e requisito do app.
 
-## Validação obrigatória em hardware real
+## Validação em hardware real
+
+Concluído em uma unidade física: instalação, abertura explícita, navegação DPAD, clique curto, adicionar/remover favorito por long-press, relatório ADB sanitizado, inventário somente leitura e três medições de cold start/memória.
+
+Ainda obrigatório:
 
 1. Escolha como launcher padrão, HOME/Voltar e recuperação do launcher original.
-2. DPAD em todos os cartões, long-press OK e foco após retornar de outro app.
-3. Componentes de Configurações, Projeção e HDMI em cada variante.
-4. Relatório completo e ausência de identificadores sensíveis.
-5. RAM/PSS, cold start, jank e estabilidade térmica.
+2. Teste com o controle remoto físico em todos os cartões e foco após retornar de outro app.
+3. Teste visual dos componentes de Configurações, Projeção e HDMI.
+4. Revisão manual do relatório exportado pelo próprio APK.
+5. Jank, memória release ociosa por 60 s e estabilidade térmica.
 6. Resoluções 1280×720 e outras anunciadas por variantes.
 7. Android 7–14, principalmente diferenças de visibilidade de pacote.
 

@@ -5,9 +5,13 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewConfiguration
 import android.widget.Button
 import android.widget.GridView
 import android.widget.HorizontalScrollView
@@ -27,6 +31,12 @@ class LauncherActivity : Activity() {
     private lateinit var empty: TextView
     private var apps: List<AppEntry> = emptyList()
     private var loading = false
+    private val inputHandler = Handler(Looper.getMainLooper())
+    private var pressedView: View? = null
+    private var longPressHandled = false
+    private val longPressAction = Runnable {
+        longPressHandled = pressedView?.performLongClick() == true
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,8 +54,41 @@ class LauncherActivity : Activity() {
     }
 
     override fun onDestroy() {
+        inputHandler.removeCallbacks(longPressAction)
         executor.shutdownNow()
         super.onDestroy()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!event.isActivationKey()) return super.dispatchKeyEvent(event)
+        when (event.action) {
+            KeyEvent.ACTION_DOWN -> {
+                if (event.repeatCount == 0) {
+                    pressedView = currentFocus
+                    longPressHandled = false
+                    inputHandler.postDelayed(longPressAction, ViewConfiguration.getLongPressTimeout().toLong())
+                } else {
+                    if (event.isLongPress && !longPressHandled) {
+                        inputHandler.removeCallbacks(longPressAction)
+                        longPressHandled = pressedView?.performLongClick() == true
+                    }
+                }
+                return true
+            }
+            KeyEvent.ACTION_UP -> {
+                inputHandler.removeCallbacks(longPressAction)
+                if (!longPressHandled) pressedView?.performClick()
+                pressedView = null
+                longPressHandled = false
+                return true
+            }
+            else -> {
+                inputHandler.removeCallbacks(longPressAction)
+                pressedView = null
+                longPressHandled = false
+                return true
+            }
+        }
     }
 
     @Deprecated("A tela HOME não deve fechar com Voltar")
@@ -217,4 +260,8 @@ class LauncherActivity : Activity() {
 
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    private fun KeyEvent.isActivationKey(): Boolean = keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+        keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER ||
+        keyCode == KeyEvent.KEYCODE_BUTTON_A
 }

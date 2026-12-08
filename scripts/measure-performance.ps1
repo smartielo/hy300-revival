@@ -15,8 +15,14 @@ $adbPrefix = @()
 if ($Serial) { $adbPrefix = @('-s', $Serial) }
 
 function Invoke-Adb {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
-    & adb @adbPrefix @Arguments 2>&1
+    & adb @adbPrefix @args 2>&1
+}
+
+function Add-CommandOutput {
+    param([scriptblock]$Command)
+    foreach ($line in @(& $Command)) {
+        if ($null -ne $line) { $lines.Add([string]$line) }
+    }
 }
 
 $lines = [System.Collections.Generic.List[string]]::new()
@@ -25,10 +31,10 @@ $lines.Add('Este script força a parada e inicia explicitamente o app para medir
 for ($run = 1; $run -le $Runs; $run++) {
     $lines.Add("")
     $lines.Add("=== Execução $run ===")
-    $lines.AddRange([string[]](Invoke-Adb shell am force-stop $Package))
-    $lines.AddRange([string[]](Invoke-Adb shell am start -W -n "$Package/$Activity"))
+    Add-CommandOutput { Invoke-Adb shell am force-stop $Package }
+    Add-CommandOutput { Invoke-Adb shell am start -W -n "$Package/$Activity" }
     Start-Sleep -Seconds 2
-    $lines.AddRange([string[]](Invoke-Adb shell dumpsys meminfo $Package))
+    Add-CommandOutput { Invoke-Adb shell dumpsys meminfo $Package }
 }
 $lines | Set-Content -LiteralPath $outputFile -Encoding utf8
 Write-Output "Medição salva em: $outputFile"
