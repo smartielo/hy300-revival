@@ -19,7 +19,7 @@
 
 ## Validação em hardware real
 
-Concluído em uma unidade física: instalação, abertura explícita, clique curto, adicionar/remover favorito por long-press com o controle físico, seletor de HOME, preservação da tecla de menu do firmware, relatório ADB sanitizado, inventário somente leitura e três medições de cold start/memória. A grade corrigida percorreu por ADB os 24 apps iniciáveis e rolou até a quarta linha.
+Concluído em uma unidade física: instalação, abertura explícita, clique curto, adicionar/remover favorito por long-press com o controle físico, seletor de HOME, preservação da tecla de menu do firmware, relatório ADB sanitizado, inventário somente leitura e baseline de cold start/memória. A grade corrigida percorreu por ADB os 24 apps iniciáveis, rolou até a quarta linha e preservou a seleção após abrir e retornar de outro app.
 
 Ainda obrigatório:
 

@@ -6,7 +6,7 @@ Este documento foi definido antes da primeira implementação. A arquitetura del
 
 - `launcher/` é o único APK. Usa Kotlin e Views nativas (`Activity`, `GridView` e `SharedPreferences`), sem Compose, banco, DI, carregador de imagens ou serviço em segundo plano.
 - `diagnostics/` é uma biblioteca Android sem UI. Coleta um retrato apenas quando solicitado, classifica limitações e serializa um relatório local sanitizado.
-- A consulta de apps ocorre fora da thread principal. Ícones são carregados sob demanda e não são mantidos em cache próprio.
+- A consulta de apps ocorre fora da thread principal e é refeita ao retornar ao launcher. Se a lista não mudou, a grade existente é preservada; se mudou, a seleção é restaurada pelo pacote ou pela posição válida mais próxima. Não há receptor ou serviço permanente. Ícones são carregados sob demanda e não são mantidos em cache próprio.
 - Favoritos são somente nomes de pacote em `SharedPreferences`; nenhum identificador do aparelho ou dado pessoal é gravado.
 - Configurações e HDMI são integrações por `Intent`. Componentes conhecidos do HY300 analisado são tentados primeiro, seguidos por intents Android genéricas. Falha é informada ao usuário e nunca dispara comandos privilegiados.
 - Diagnóstico não lê número de série, Android ID, MAC, contas, localização ou conteúdo do usuário.
@@ -17,8 +17,9 @@ Este documento foi definido antes da primeira implementação. A arquitetura del
 1. `LauncherActivity` pede a `AppRepository` os apps iniciáveis.
 2. A lista é normalizada e ordenada; o próprio launcher é removido.
 3. `FavoriteStore` separa os favoritos e a interface entrega foco inicial previsível ao controle remoto.
-4. `DiagnosticsActivity` chama `DeviceDiagnostics` sob demanda e permite salvar/compartilhar o texto sanitizado.
-5. `CompatibilityAnalyzer` produz indícios, não promessas de correção.
+4. Ao retornar de outro app, a lista é comparada com o estado atual sem bloquear a interface nem recriar a grade desnecessariamente.
+5. `DiagnosticsActivity` chama `DeviceDiagnostics` sob demanda e permite salvar/compartilhar o texto sanitizado.
+6. `CompatibilityAnalyzer` produz indícios, não promessas de correção.
 
 ## Limites de módulo
 

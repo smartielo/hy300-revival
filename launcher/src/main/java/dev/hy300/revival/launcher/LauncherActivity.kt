@@ -32,6 +32,7 @@ class LauncherActivity : Activity() {
     private lateinit var empty: TextView
     private var apps: List<AppEntry> = emptyList()
     private var loading = false
+    private var reloadPending = false
     private val inputHandler = Handler(Looper.getMainLooper())
     private var pressedView: View? = null
     private var longPressHandled = false
@@ -45,13 +46,12 @@ class LauncherActivity : Activity() {
         favoriteStore = FavoriteStore(this)
         setContentView(buildUi())
         hideSystemUi()
-        loadApps()
     }
 
     override fun onResume() {
         super.onResume()
         hideSystemUi()
-        if (apps.isNotEmpty()) renderFavorites()
+        loadApps()
     }
 
     override fun onDestroy() {
@@ -175,24 +175,50 @@ class LauncherActivity : Activity() {
     }
 
     private fun loadApps() {
-        if (loading) return
+        if (loading) {
+            reloadPending = true
+            return
+        }
+        val firstLoad = grid.adapter == null
+        val previousPosition = grid.selectedItemPosition.coerceAtLeast(0)
+        val previousPackage = apps.getOrNull(previousPosition)?.packageName
+        val restoreGridFocus = firstLoad || currentFocus === grid
         loading = true
-        progress.visibility = View.VISIBLE
+        progress.visibility = if (firstLoad) View.VISIBLE else View.GONE
         executor.execute {
-            val result = runCatching(repository::launchableApps).getOrDefault(emptyList())
+            val loadResult = runCatching(repository::launchableApps)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 loading = false
                 progress.visibility = View.GONE
+                val runAgain = reloadPending
+                reloadPending = false
+                val result = loadResult.getOrNull()
+                if (result == null) {
+                    if (firstLoad) {
+                        empty.text = "Não foi possível carregar os aplicativos"
+                        empty.visibility = View.VISIBLE
+                    }
+                    if (runAgain) loadApps()
+                    return@runOnUiThread
+                }
+                if (!firstLoad && result == apps) {
+                    renderFavorites()
+                    if (runAgain) loadApps()
+                    return@runOnUiThread
+                }
                 apps = result
                 appsTitle.text = "Aplicativos (${result.size}) — segure OK para favoritar"
+                empty.text = "Nenhum aplicativo iniciável encontrado"
                 empty.visibility = if (result.isEmpty()) View.VISIBLE else View.GONE
                 grid.adapter = AppGridAdapter(this, result)
                 renderFavorites()
+                val restoredPosition = restoredSelectionIndex(result, previousPackage, previousPosition)
                 grid.post {
-                    if (result.isNotEmpty()) grid.setSelection(0)
-                    grid.requestFocus()
+                    if (restoredPosition >= 0) grid.setSelection(restoredPosition)
+                    if (restoreGridFocus && (currentFocus == null || currentFocus === grid)) grid.requestFocus()
                 }
+                if (runAgain) loadApps()
             }
         }
     }
