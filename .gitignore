@@ -1,0 +1,47 @@
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+*.apk
+*.aab
+captures/
+keystore.properties
+*.jks
+*.keystore
+scripts/output/
+
+# Conteúdo privado/local — nunca publicar
+.private/
+.notes/
+private-notes/
+device-reports/
+device-dumps/
+captures-private/
+*.local.md
+*.private.md
+*.logcat
+*.bugreport
+*.hprof
+*.dmp
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+secrets.properties
+google-services.json
+*.pem
+*.p12
+*.key
+
+# Dumps e pacotes extraídos de dispositivos
+*.img
+*.bin
+*.dump
+*.ab
+*.tar
+*.tar.gz
+*.zip
+extracted-apks/
+firmware/
