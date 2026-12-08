@@ -3,6 +3,7 @@ package dev.hy300.revival.launcher
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -13,15 +14,8 @@ import android.widget.TextView
 
 class AppGridAdapter(
     private val context: Context,
-    private var items: List<AppEntry>,
-    private val onClick: (AppEntry) -> Unit,
-    private val onLongClick: (AppEntry) -> Unit,
+    private val items: List<AppEntry>,
 ) : BaseAdapter() {
-
-    fun replace(newItems: List<AppEntry>) {
-        items = newItems
-        notifyDataSetChanged()
-    }
 
     override fun getCount(): Int = items.size
     override fun getItem(position: Int): AppEntry = items[position]
@@ -44,18 +38,14 @@ class AppGridAdapter(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                isFocusable = true
-                isClickable = true
+                isFocusable = false
+                isClickable = false
                 setPadding(dp(8), dp(10), dp(8), dp(8))
                 addView(icon)
                 addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)))
                 holder = Holder(icon, label)
                 tag = holder
-                setOnFocusChangeListener { view, focused ->
-                    view.background = tileBackground(focused)
-                    view.scaleX = if (focused) 1.05f else 1f
-                    view.scaleY = if (focused) 1.05f else 1f
-                }
+                background = tileStateBackground()
             }
         } else {
             holder = convertView.tag as Holder
@@ -65,11 +55,13 @@ class AppGridAdapter(
         val item = getItem(position)
         holder.label.text = item.label
         holder.icon.setImageDrawable(runCatching { context.packageManager.getApplicationIcon(item.packageName) }.getOrNull())
-        root.background = tileBackground(root.hasFocus())
         root.contentDescription = item.label
-        root.setOnClickListener { onClick(item) }
-        root.setOnLongClickListener { onLongClick(item); true }
         return root
+    }
+
+    private fun tileStateBackground() = StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_selected), tileBackground(true))
+        addState(intArrayOf(), tileBackground(false))
     }
 
     private fun tileBackground(focused: Boolean) = GradientDrawable().apply {

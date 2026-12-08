@@ -19,12 +19,12 @@
 
 ## Validação em hardware real
 
-Concluído em uma unidade física: instalação, abertura explícita, navegação DPAD, clique curto, adicionar/remover favorito por long-press, relatório ADB sanitizado, inventário somente leitura e três medições de cold start/memória.
+Concluído em uma unidade física: instalação, abertura explícita, clique curto, adicionar/remover favorito por long-press com o controle físico, seletor de HOME, preservação da tecla de menu do firmware, relatório ADB sanitizado, inventário somente leitura e três medições de cold start/memória. A grade corrigida percorreu por ADB os 24 apps iniciáveis e rolou até a quarta linha.
 
 Ainda obrigatório:
 
 1. Escolha como launcher padrão, HOME/Voltar e recuperação do launcher original.
-2. Teste com o controle remoto físico em todos os cartões e foco após retornar de outro app.
+2. Confirmar com o controle remoto físico a nova rolagem da grade, todos os cartões e o foco após retornar de outro app.
 3. Teste visual dos componentes de Configurações, Projeção e HDMI.
 4. Revisão manual do relatório exportado pelo próprio APK.
 5. Jank, memória release ociosa por 60 s e estabilidade térmica.

@@ -28,3 +28,10 @@ Execute `scripts/collect-diagnostics.ps1` e anexe o relatório ao investigar uma
 Na unidade física, o fabricante/modelo declarados são `askey`/`HY300`, a placa é `exdroid` e o kernel é `5.4.99`. O firmware não preenche `ro.soc.model`; portanto, o projeto registra `sun50iw12p1` como identificador de hardware e não deduz um modelo comercial de SoC. O armazenamento de dados anunciou 3,8 GiB, com cerca de 551 MiB livres no momento da coleta.
 
 “Componente resolvido” significa que o Package Manager encontrou uma activity exportada. Configurações, Projeção e HDMI ainda precisam de teste visual pelo usuário antes de serem considerados funcionais, pois abrir HDMI pode trocar a fonte ativa.
+
+### Controle remoto da unidade física
+
+- OK curto e OK longo funcionam para abrir apps e alternar favoritos.
+- HOME exibe o seletor entre o launcher original e o HY300 Revival.
+- A tecla de menu (três linhas) continua sendo interceptada pelo firmware e abre as configurações antigas do projetor; o Revival não substitui esse comportamento nativo.
+- A entrada HDMI foi adiada a pedido do usuário e permanece não testada.

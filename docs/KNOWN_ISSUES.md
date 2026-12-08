@@ -9,3 +9,4 @@
 - Ícones fornecidos por apps podem ter baixa qualidade ou proporções inadequadas para TV.
 - Não há coleta automática de crash/logcat, por privacidade e custo de memória.
 - Alguns firmwares sintetizam o clique de OK antes de entregar o evento de long-press. O launcher consome as teclas de ativação e diferencia clique curto/longo explicitamente; isso foi validado via ADB em uma unidade, mas controles físicos de outras variantes ainda precisam de teste.
+- A tecla de menu de alguns HY300 é tratada diretamente pelo firmware e pode abrir a interface antiga de configurações. O launcher a deixa intacta para preservar as funções nativas do projetor.

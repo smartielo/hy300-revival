@@ -26,6 +26,7 @@ class LauncherActivity : Activity() {
     private lateinit var repository: AppRepository
     private lateinit var favoriteStore: FavoriteStore
     private lateinit var favoritesRow: LinearLayout
+    private lateinit var appsTitle: TextView
     private lateinit var grid: GridView
     private lateinit var progress: ProgressBar
     private lateinit var empty: TextView
@@ -35,7 +36,7 @@ class LauncherActivity : Activity() {
     private var pressedView: View? = null
     private var longPressHandled = false
     private val longPressAction = Runnable {
-        longPressHandled = pressedView?.performLongClick() == true
+        longPressHandled = performPressedLongClick()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,14 +71,14 @@ class LauncherActivity : Activity() {
                 } else {
                     if (event.isLongPress && !longPressHandled) {
                         inputHandler.removeCallbacks(longPressAction)
-                        longPressHandled = pressedView?.performLongClick() == true
+                        longPressHandled = performPressedLongClick()
                     }
                 }
                 return true
             }
             KeyEvent.ACTION_UP -> {
                 inputHandler.removeCallbacks(longPressAction)
-                if (!longPressHandled) pressedView?.performClick()
+                if (!longPressHandled) performPressedClick()
                 pressedView = null
                 longPressHandled = false
                 return true
@@ -138,7 +139,8 @@ class LauncherActivity : Activity() {
         val appsHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(sectionTitle("Aplicativos — segure OK para favoritar"), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            appsTitle = sectionTitle("Aplicativos — segure OK para favoritar")
+            addView(appsTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             progress = ProgressBar(this@LauncherActivity).apply { isIndeterminate = true }
             addView(progress, LinearLayout.LayoutParams(dp(32), dp(32)))
         }
@@ -157,7 +159,12 @@ class LauncherActivity : Activity() {
             verticalSpacing = dp(10)
             stretchMode = GridView.STRETCH_COLUMN_WIDTH
             isFocusable = true
-            descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+            descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            setOnItemClickListener { _, _, position, _ -> openApp(apps[position]) }
+            setOnItemLongClickListener { _, _, position, _ ->
+                toggleFavorite(apps[position])
+                true
+            }
         }
         val content = android.widget.FrameLayout(this).apply {
             addView(grid, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -178,10 +185,14 @@ class LauncherActivity : Activity() {
                 loading = false
                 progress.visibility = View.GONE
                 apps = result
+                appsTitle.text = "Aplicativos (${result.size}) — segure OK para favoritar"
                 empty.visibility = if (result.isEmpty()) View.VISIBLE else View.GONE
-                grid.adapter = AppGridAdapter(this, result, ::openApp, ::toggleFavorite)
+                grid.adapter = AppGridAdapter(this, result)
                 renderFavorites()
-                grid.post { grid.getChildAt(0)?.requestFocus() }
+                grid.post {
+                    if (result.isNotEmpty()) grid.setSelection(0)
+                    grid.requestFocus()
+                }
             }
         }
     }
@@ -260,6 +271,23 @@ class LauncherActivity : Activity() {
 
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    private fun performPressedClick(): Boolean {
+        val view = pressedView ?: return false
+        if (view !== grid) return view.performClick()
+        val position = grid.selectedItemPosition
+        if (position !in apps.indices) return false
+        return grid.performItemClick(grid.getChildAt(position - grid.firstVisiblePosition), position, grid.adapter.getItemId(position))
+    }
+
+    private fun performPressedLongClick(): Boolean {
+        val view = pressedView ?: return false
+        if (view !== grid) return view.performLongClick()
+        val position = grid.selectedItemPosition
+        if (position !in apps.indices) return false
+        toggleFavorite(apps[position])
+        return true
+    }
 
     private fun KeyEvent.isActivationKey(): Boolean = keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
         keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER ||
