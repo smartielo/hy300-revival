@@ -3,6 +3,7 @@ package dev.hy300.revival.launcher
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
@@ -25,8 +26,10 @@ class LauncherActivity : Activity() {
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var repository: AppRepository
     private lateinit var favoriteStore: FavoriteStore
+    private lateinit var iconLoader: AppIconLoader
     private lateinit var favoritesRow: LinearLayout
-    private lateinit var appsTitle: TextView
+    private lateinit var firstHeaderAction: Button
+    private lateinit var appCount: TextView
     private lateinit var grid: GridView
     private lateinit var progress: ProgressBar
     private lateinit var empty: TextView
@@ -44,6 +47,7 @@ class LauncherActivity : Activity() {
         super.onCreate(savedInstanceState)
         repository = AppRepository(applicationContext)
         favoriteStore = FavoriteStore(this)
+        iconLoader = AppIconLoader(applicationContext, dp(42))
         setContentView(buildUi())
         hideSystemUi()
     }
@@ -56,6 +60,7 @@ class LauncherActivity : Activity() {
 
     override fun onDestroy() {
         inputHandler.removeCallbacks(longPressAction)
+        iconLoader.clear()
         executor.shutdownNow()
         super.onDestroy()
     }
@@ -98,68 +103,101 @@ class LauncherActivity : Activity() {
     private fun buildUi(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#080D18"))
-            setPadding(dp(28), dp(18), dp(28), dp(18))
+            background = screenBackground()
+            setPadding(dp(20), dp(10), dp(20), dp(10))
         }
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        header.addView(TextView(this).apply {
-            text = "HY300 REVIVAL"
-            textSize = 25f
-            setTextColor(Color.WHITE)
-            letterSpacing = 0.12f
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(actionButton("HDMI") {
+        header.addView(brandView(), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        firstHeaderAction = actionButton("HDMI") {
             if (!IntegrationLauncher(this).openHdmi()) toast("Entrada HDMI não encontrada nesta variante")
-        })
-        header.addView(actionButton("Projeção") {
+        }
+        addHeaderAction(header, firstHeaderAction)
+        addHeaderAction(header, actionButton("Projeção") {
             if (!IntegrationLauncher(this).openProjection()) toast("Configuração de projeção indisponível")
         })
-        header.addView(actionButton("Configurações") {
+        addHeaderAction(header, actionButton("Configurações") {
             if (!IntegrationLauncher(this).openSettings()) toast("Configurações indisponíveis")
         })
-        header.addView(actionButton("Diagnóstico") {
+        addHeaderAction(header, actionButton("Diagnóstico") {
             startActivity(Intent(this, DiagnosticsActivity::class.java))
         })
-        root.addView(header)
+        root.addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)))
 
-        root.addView(sectionTitle("Favoritos — segure OK para remover"))
+        root.addView(sectionHeader("FAVORITOS", "Segure OK para remover"))
         favoritesRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
         root.addView(HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
+            isFillViewport = true
+            isFocusable = false
+            descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
             addView(favoritesRow)
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(94)))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60)))
 
         val appsHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            appsTitle = sectionTitle("Aplicativos — segure OK para favoritar")
-            addView(appsTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(View(this@LauncherActivity).apply {
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(2).toFloat()
+                    setColor(Color.parseColor("#59C9FF"))
+                }
+            }, LinearLayout.LayoutParams(dp(3), dp(14)).apply { marginEnd = dp(8) })
+            addView(sectionLabel("APLICATIVOS"))
+            appCount = TextView(this@LauncherActivity).apply {
+                text = "—"
+                textSize = 11f
+                setTextColor(Color.parseColor("#C9EDFF"))
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                background = countBackground()
+                setPadding(dp(8), dp(3), dp(8), dp(3))
+            }
+            addView(appCount, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(22)).apply { marginStart = dp(8) })
+            addView(TextView(this@LauncherActivity).apply {
+                text = "Segure OK para favoritar"
+                textSize = 11.5f
+                setTextColor(Color.parseColor("#7890AB"))
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                includeFontPadding = false
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
             progress = ProgressBar(this@LauncherActivity).apply { isIndeterminate = true }
-            addView(progress, LinearLayout.LayoutParams(dp(32), dp(32)))
+            addView(progress, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginStart = dp(8) })
         }
-        root.addView(appsHeader)
+        root.addView(appsHeader, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(28)))
 
         empty = TextView(this).apply {
             text = "Nenhum aplicativo iniciável encontrado"
-            textSize = 16f
-            setTextColor(Color.LTGRAY)
+            textSize = 14f
+            setTextColor(Color.parseColor("#8EA4BE"))
             gravity = Gravity.CENTER
             visibility = View.GONE
         }
         grid = GridView(this).apply {
             numColumns = 6
-            horizontalSpacing = dp(10)
-            verticalSpacing = dp(10)
+            horizontalSpacing = dp(8)
+            verticalSpacing = dp(8)
             stretchMode = GridView.STRETCH_COLUMN_WIDTH
             isFocusable = true
+            isVerticalScrollBarEnabled = false
+            clipToPadding = false
+            setPadding(0, dp(2), 0, dp(2))
             descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            setOnKeyListener { _, keyCode, event ->
+                if (keyCode == KeyEvent.KEYCODE_DPAD_UP && event.action == KeyEvent.ACTION_DOWN && selectedItemPosition in 0 until numColumns) {
+                    val favorite = favoritesRow.getChildAt(0)?.takeIf { it.isFocusable }
+                    (favorite ?: firstHeaderAction).requestFocus()
+                    true
+                } else {
+                    false
+                }
+            }
             setOnItemClickListener { _, _, position, _ -> openApp(apps[position]) }
             setOnItemLongClickListener { _, _, position, _ ->
                 toggleFavorite(apps[position])
@@ -208,15 +246,15 @@ class LauncherActivity : Activity() {
                     return@runOnUiThread
                 }
                 apps = result
-                appsTitle.text = "Aplicativos (${result.size}) — segure OK para favoritar"
+                appCount.text = result.size.toString()
                 empty.text = "Nenhum aplicativo iniciável encontrado"
                 empty.visibility = if (result.isEmpty()) View.VISIBLE else View.GONE
-                grid.adapter = AppGridAdapter(this, result)
+                grid.adapter = AppGridAdapter(this, result, iconLoader)
                 renderFavorites()
                 val restoredPosition = restoredSelectionIndex(result, previousPackage, previousPosition)
                 grid.post {
                     if (restoredPosition >= 0) grid.setSelection(restoredPosition)
-                    if (restoreGridFocus && (currentFocus == null || currentFocus === grid)) grid.requestFocus()
+                    if (restoreGridFocus && (firstLoad || currentFocus == null || currentFocus === grid)) grid.requestFocus()
                 }
                 if (runAgain) loadApps()
             }
@@ -229,22 +267,26 @@ class LauncherActivity : Activity() {
         val favorites = apps.filter { it.packageName in selected }
         if (favorites.isEmpty()) {
             favoritesRow.addView(TextView(this).apply {
-                text = "Segure OK em um aplicativo para adicioná-lo aqui."
-                textSize = 14f
-                setTextColor(Color.parseColor("#9EACC2"))
+                text = "+  Segure OK em um aplicativo para adicioná-lo aos favoritos"
+                textSize = 12.5f
+                setTextColor(Color.parseColor("#8EA4BE"))
                 gravity = Gravity.CENTER_VERTICAL
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(80)))
+                includeFontPadding = false
+                background = emptyFavoriteBackground()
+                setPadding(dp(14), 0, dp(14), 0)
+            }, LinearLayout.LayoutParams(dp(390), dp(52)))
             return
         }
         favorites.forEach { app ->
-            favoritesRow.addView(favoriteButton(app), LinearLayout.LayoutParams(dp(160), dp(80)).apply { marginEnd = dp(10) })
+            favoritesRow.addView(favoriteButton(app), LinearLayout.LayoutParams(dp(148), dp(54)).apply { marginEnd = dp(8) })
         }
     }
 
     private fun favoriteButton(app: AppEntry): Button = actionButton(app.label) { openApp(app) }.apply {
         maxLines = 2
-        val icon = runCatching { packageManager.getApplicationIcon(app.packageName) }.getOrNull()
-        icon?.setBounds(0, 0, dp(28), dp(28))
+        textSize = 11.5f
+        val icon = iconLoader.load(app.packageName)
+        icon?.setBounds(0, 0, dp(24), dp(24))
         setCompoundDrawables(
             null,
             icon,
@@ -267,26 +309,94 @@ class LauncherActivity : Activity() {
     private fun actionButton(label: String, action: () -> Unit): Button = Button(this).apply {
         text = label
         isAllCaps = false
-        setTextColor(Color.WHITE)
-        textSize = 14f
+        setTextColor(Color.parseColor("#F5FAFF"))
+        textSize = 12.5f
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        includeFontPadding = false
+        minWidth = 0
+        minHeight = 0
+        stateListAnimator = null
         isFocusable = true
         setOnClickListener { action() }
         setOnFocusChangeListener { view, focused -> view.background = buttonBackground(focused) }
         background = buttonBackground(false)
-        setPadding(dp(16), dp(8), dp(16), dp(8))
+        setPadding(dp(14), dp(6), dp(14), dp(6))
     }
 
     private fun buttonBackground(focused: Boolean) = GradientDrawable().apply {
-        cornerRadius = dp(8).toFloat()
-        setColor(Color.parseColor(if (focused) "#285D8F" else "#17253A"))
-        setStroke(dp(if (focused) 3 else 1), Color.parseColor(if (focused) "#B8DEFF" else "#38506D"))
+        cornerRadius = dp(12).toFloat()
+        setColor(Color.parseColor(if (focused) "#185477" else "#122238"))
+        setStroke(dp(if (focused) 2 else 1), Color.parseColor(if (focused) "#B9EAFF" else "#2C435E"))
     }
 
-    private fun sectionTitle(value: String) = TextView(this).apply {
+    private fun brandView() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_VERTICAL
+        addView(TextView(this@LauncherActivity).apply {
+            text = "HY300"
+            textSize = 21f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(Color.parseColor("#F5FAFF"))
+            letterSpacing = 0.12f
+            includeFontPadding = false
+        })
+        addView(TextView(this@LauncherActivity).apply {
+            text = "REVIVAL  •  HOME"
+            textSize = 9.5f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(Color.parseColor("#59C9FF"))
+            letterSpacing = 0.16f
+            includeFontPadding = false
+        })
+    }
+
+    private fun addHeaderAction(parent: LinearLayout, button: Button) {
+        parent.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)).apply { marginStart = dp(6) })
+    }
+
+    private fun sectionHeader(title: String, hint: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        addView(View(this@LauncherActivity).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = dp(2).toFloat()
+                setColor(Color.parseColor("#59C9FF"))
+            }
+        }, LinearLayout.LayoutParams(dp(3), dp(14)).apply { marginEnd = dp(8) })
+        addView(sectionLabel(title))
+        addView(TextView(this@LauncherActivity).apply {
+            text = hint
+            textSize = 11.5f
+            setTextColor(Color.parseColor("#7890AB"))
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            includeFontPadding = false
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+    }.also { it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(28)) }
+
+    private fun sectionLabel(value: String) = TextView(this).apply {
         text = value
-        textSize = 15f
-        setTextColor(Color.parseColor("#B7C7DD"))
-        setPadding(0, dp(12), 0, dp(6))
+        textSize = 12f
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        setTextColor(Color.parseColor("#DCEBFA"))
+        letterSpacing = 0.08f
+        includeFontPadding = false
+    }
+
+    private fun screenBackground() = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(Color.parseColor("#060B14"), Color.parseColor("#0B1726")),
+    )
+
+    private fun countBackground() = GradientDrawable().apply {
+        cornerRadius = dp(11).toFloat()
+        setColor(Color.parseColor("#123850"))
+        setStroke(dp(1), Color.parseColor("#25617F"))
+    }
+
+    private fun emptyFavoriteBackground() = GradientDrawable().apply {
+        cornerRadius = dp(10).toFloat()
+        setColor(Color.parseColor("#0E1A2A"))
+        setStroke(dp(1), Color.parseColor("#263A52"))
     }
 
     @Suppress("DEPRECATION")
