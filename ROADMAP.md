@@ -12,7 +12,7 @@
 
 - Importação voluntária de logcat filtrado por pacote via ADB.
 - Ampliar a matriz iniciada em `docs/APP_COMPATIBILITY_VALIDATION.md` por Android/ABI/WebView/Play Services/DRM.
-- Avaliar, como teste manual e reversível, um cliente Netflix de pacote diferente; o cliente de fábrica foi confirmado sem suporte (`SDK 2.0`) e a atualização Android TV 13.2.3 conflita com sua assinatura.
+- Retomar Netflix somente se houver nova evidência útil: o cliente de fábrica não tem suporte (`SDK 2.0`) e o cliente móvel oficial 9.95.0 falhou na reprodução com erro `5.0`; investigação pausada sem contornar DRM/certificação.
 - Tela de detalhes por aplicativo com versão, min/target SDK e ABI conhecida.
 - Testes instrumentados de foco e navegação em emulador TV.
 - Catálogo comunitário, versionado, de integrações por variante de firmware.

@@ -18,7 +18,8 @@ Registro sanitizado da rodada realizada em uma unidade física HY300 em 2026-12-
 | Max | `com.wbd.stream` | 7.14.0.69 | login e reprodução confirmados | repetir após atualização futura |
 | Apple TV | `com.apple.atve.androidtv.appletv` | 17.0.5 (170500) | abertura e login confirmados após atualização | confirmar reprodução prolongada |
 | YouTube | pacote do YouTube para TV presente na unidade | 4.40.303 | reprodução confirmada | registrar o pacote em uma próxima coleta sanitizada |
-| Netflix | `com.netflix.ninja` | versão de fábrica 2.7 / SDK 2.0 | `UI-113`; software sem suporte pelos critérios atuais da Netflix; atualização 13.2.3 recusada por assinatura incompatível | avaliar outro cliente somente como teste reversível, sem alterar o pacote de fábrica |
+| Netflix (fábrica) | `com.netflix.ninja` | 2.7 / SDK 2.0 | `UI-113`; software sem suporte pelos critérios atuais da Netflix; atualização 13.2.3 recusada por assinatura incompatível | manter preservado |
+| Netflix (móvel) | `com.netflix.mediaclient` | 9.95.0 build 3 (74836) | abriu e chegou à tentativa de reprodução, mas o vídeo falhou com erro `5.0` | investigação pausada; não atribuir a causa sem nova evidência |
 
 Spotify e Pluto TV ficaram deliberadamente fora desta rodada.
 
@@ -40,7 +41,11 @@ Em 2026-12-10, a versão de fábrica abriu e logo apresentou o código `UI-113`,
 
 A [orientação oficial para o UI-113](https://help.netflix.com/en/node/14423) informa que o erro pode decorrer de dados locais, conexão ou dispositivo sem suporte. Ela orienta conferir, em **Mais detalhes → Dispositivo**, somente o campo `SDK`: versão 4.1.5 ou inferior indica software sem os requisitos técnicos atuais. O usuário verificou presencialmente `SDK 2.0`, confirmando que esse cliente de fábrica não atende mais aos requisitos atuais. Nenhum ESN ou outro identificador da tela foi registrado ou exportado.
 
-Sair da conta ou resetar dados não corrige a falta de suporte indicada pelo SDK. Qualquer ação de esconder o pacote de sistema ou instalar outro cliente exige autorização explícita, comandos apresentados previamente e restauração comprovada; não será automatizada.
+Sair da conta ou resetar dados não corrige a falta de suporte indicada pelo SDK. Com autorização explícita do proprietário, foi então instalado em paralelo o cliente móvel `com.netflix.mediaclient` 9.95.0 build 3. O pacote foi obtido diretamente do Google Play com perfil anônimo, e os cinco APKs entregues foram validados antes da instalação: API mínima 28, split `armeabi-v7a`, assinatura Netflix aplicável à API 30 e carimbo de origem Google. O pacote de fábrica permaneceu instalado e inalterado.
+
+O cliente móvel abriu e alcançou uma tentativa de reprodução, mas o vídeo falhou com erro `5.0`. Esse resultado não basta para distinguir DRM/certificação, decodificação, integração de hardware ou uma falha específica do aplicativo; não houve tentativa de contorno. O teste foi encerrado nesse estado por decisão do usuário.
+
+O cliente móvel permanece instalado para possível retomada. A reversão, se solicitada, é remover somente o pacote adicional com `adb uninstall com.netflix.mediaclient`; esse comando não será executado automaticamente.
 
 ## Play Store e método de instalação
 
@@ -61,4 +66,4 @@ Esse procedimento foi manual e específico para a unidade. O projeto não baixa 
 - O resultado vale para uma unidade e para as versões acima; não define toda a família HY300.
 - Login ou abertura não provam estabilidade prolongada, resolução máxima, HDCP ou nível de DRM.
 - Apple TV ainda precisa de reprodução prolongada explicitamente registrada.
-- Netflix permanece pendente e não há promessa de correção quando certificação, DRM ou assinatura do fornecedor forem requisitos.
+- Netflix permanece sem reprodução funcional: o cliente de fábrica não tem suporte e o cliente móvel falha com erro `5.0`. Não há promessa de correção quando certificação, DRM ou hardware forem requisitos.
