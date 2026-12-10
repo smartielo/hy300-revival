@@ -12,7 +12,7 @@
 
 - Importação voluntária de logcat filtrado por pacote via ADB.
 - Ampliar a matriz iniciada em `docs/APP_COMPATIBILITY_VALIDATION.md` por Android/ABI/WebView/Play Services/DRM.
-- Conferir de forma presencial somente a versão do SDK mostrada pelo Netflix de fábrica no erro `UI-113`; o conflito de assinatura com a atualização 13.2.3 já foi confirmado.
+- Avaliar, como teste manual e reversível, um cliente Netflix de pacote diferente; o cliente de fábrica foi confirmado sem suporte (`SDK 2.0`) e a atualização Android TV 13.2.3 conflita com sua assinatura.
 - Tela de detalhes por aplicativo com versão, min/target SDK e ABI conhecida.
 - Testes instrumentados de foco e navegação em emulador TV.
 - Catálogo comunitário, versionado, de integrações por variante de firmware.

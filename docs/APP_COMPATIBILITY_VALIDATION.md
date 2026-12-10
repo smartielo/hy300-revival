@@ -18,7 +18,7 @@ Registro sanitizado da rodada realizada em uma unidade física HY300 em 2026-12-
 | Max | `com.wbd.stream` | 7.14.0.69 | login e reprodução confirmados | repetir após atualização futura |
 | Apple TV | `com.apple.atve.androidtv.appletv` | 17.0.5 (170500) | abertura e login confirmados após atualização | confirmar reprodução prolongada |
 | YouTube | pacote do YouTube para TV presente na unidade | 4.40.303 | reprodução confirmada | registrar o pacote em uma próxima coleta sanitizada |
-| Netflix | `com.netflix.ninja` | versão de fábrica 2.7 | inicia, mas apresenta `UI-113`; atualização 13.2.3 recusada por assinatura incompatível | conferir somente a versão do SDK exibida em Mais detalhes → Dispositivo |
+| Netflix | `com.netflix.ninja` | versão de fábrica 2.7 / SDK 2.0 | `UI-113`; software sem suporte pelos critérios atuais da Netflix; atualização 13.2.3 recusada por assinatura incompatível | avaliar outro cliente somente como teste reversível, sem alterar o pacote de fábrica |
 
 Spotify e Pluto TV ficaram deliberadamente fora desta rodada.
 
@@ -38,9 +38,9 @@ Não foi feita desinstalação, substituição forçada, limpeza de dados, reemp
 
 Em 2026-12-10, a versão de fábrica abriu e logo apresentou o código `UI-113`, antes da reprodução. O relógio UTC do aparelho estava correto e o domínio da Netflix respondeu ao teste básico de DNS/rede; Disney+, Prime Video, Max, Apple TV e YouTube também já funcionavam na mesma unidade. Isso reduz a probabilidade de uma indisponibilidade geral da rede, mas não exclui dados locais ou um requisito específico da Netflix.
 
-A [orientação oficial para o UI-113](https://help.netflix.com/en/node/14423) informa que o erro pode decorrer de dados locais, conexão ou dispositivo sem suporte. Ela orienta conferir, em **Mais detalhes → Dispositivo**, somente o campo `SDK`: versão 4.1.5 ou inferior indica software sem os requisitos técnicos atuais. Não registrar nem exportar ESN ou outros identificadores que possam aparecer nessa tela.
+A [orientação oficial para o UI-113](https://help.netflix.com/en/node/14423) informa que o erro pode decorrer de dados locais, conexão ou dispositivo sem suporte. Ela orienta conferir, em **Mais detalhes → Dispositivo**, somente o campo `SDK`: versão 4.1.5 ou inferior indica software sem os requisitos técnicos atuais. O usuário verificou presencialmente `SDK 2.0`, confirmando que esse cliente de fábrica não atende mais aos requisitos atuais. Nenhum ESN ou outro identificador da tela foi registrado ou exportado.
 
-Qualquer ação de sair da conta/resetar o aplicativo, esconder o pacote de sistema ou instalar outro APK exige autorização explícita, comandos apresentados previamente e restauração comprovada; não será automatizada.
+Sair da conta ou resetar dados não corrige a falta de suporte indicada pelo SDK. Qualquer ação de esconder o pacote de sistema ou instalar outro cliente exige autorização explícita, comandos apresentados previamente e restauração comprovada; não será automatizada.
 
 ## Play Store e método de instalação
 
