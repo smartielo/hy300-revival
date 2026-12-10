@@ -72,11 +72,11 @@ Referências:
 - [Android: alocação de memória entre processos](https://developer.android.com/topic/performance/memory-management)
 - [ActivityManager](https://developer.android.com/reference/android/app/ActivityManager)
 
-Para testar no aparelho, siga [`docs/HARDWARE_VALIDATION.md`](docs/HARDWARE_VALIDATION.md). Para publicação e notas privadas, siga [`docs/PUBLICATION.md`](docs/PUBLICATION.md).
+Para testar no aparelho, siga [`docs/HARDWARE_VALIDATION.md`](docs/HARDWARE_VALIDATION.md). A rodada real de aplicativos está em [`docs/APP_COMPATIBILITY_VALIDATION.md`](docs/APP_COMPATIBILITY_VALIDATION.md). Para publicação e notas privadas, siga [`docs/PUBLICATION.md`](docs/PUBLICATION.md).
 
 ## Estado e limites
 
-O código compila e os testes locais cobrem formatação, categorias de compatibilidade e ordenação. Em uma unidade física Android 11/armeabi-v7a já foram validados instalação, abertura, navegação DPAD por ADB, clique curto, favoritos por long-press, coleta sanitizada e baseline debug. Controle remoto físico, telas do fabricante, HDMI, Widevine, GPU e comportamento como HOME padrão ainda precisam de validação. Consulte [`docs/INITIAL_REPORT.md`](docs/INITIAL_REPORT.md) e [`ROADMAP.md`](ROADMAP.md).
+O código compila e os testes locais cobrem formatação, categorias de compatibilidade e ordenação. Em uma unidade física Android 11/armeabi-v7a já foram validados instalação, abertura, controle remoto, clique curto, favoritos por long-press, rolagem da grade, seletor HOME, coleta sanitizada, baseline debug e reprodução em quatro serviços. Apple TV autentica após atualização para 17.0.5; Netflix continua pendente por conflito de assinatura do pacote de fábrica. HDMI, reprodução prolongada, Widevine, GPU e comportamento persistente como HOME padrão ainda precisam de validação. Consulte [`docs/INITIAL_REPORT.md`](docs/INITIAL_REPORT.md) e [`ROADMAP.md`](ROADMAP.md).
 
 ## Licença
 

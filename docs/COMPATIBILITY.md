@@ -21,3 +21,9 @@ Uma falha de app deve ser classificada por evidência antes de qualquer tentativ
 6. Classifique como confirmado, provável ou não testado.
 
 Ausência de certificação, Widevine L1, HDCP, codec proprietário, ABI ou driver não é corrigida por trocar o launcher.
+
+## Matriz da unidade física
+
+A rodada sanitizada de aplicativos essenciais, incluindo versões, resultados de reprodução e o bloqueio de assinatura do Netflix, está em [`APP_COMPATIBILITY_VALIDATION.md`](APP_COMPATIBILITY_VALIDATION.md).
+
+Um pacote iniciar ou aceitar login não basta para declarar compatibilidade completa. Registre separadamente autenticação, reprodução, duração, resolução e comportamento após reiniciar.

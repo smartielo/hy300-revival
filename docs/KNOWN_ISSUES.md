@@ -9,3 +9,6 @@
 - Não há coleta automática de crash/logcat, por privacidade e custo de memória.
 - Alguns firmwares sintetizam o clique de OK antes de entregar o evento de long-press. O launcher consome as teclas de ativação e diferencia clique curto/longo explicitamente; isso foi validado via ADB em uma unidade, mas controles físicos de outras variantes ainda precisam de teste.
 - A tecla de menu de alguns HY300 é tratada diretamente pelo firmware e pode abrir a interface antiga de configurações. O launcher a deixa intacta para preservar as funções nativas do projetor.
+- A Play Store da unidade física validada entrou em um ciclo de confirmação da conta. Isso não foi tratado pelo launcher; instalações solicitadas pelo proprietário foram feitas manualmente por ADB após validação de pacote, API, ABI e certificado.
+- O Netflix de fábrica da unidade usa uma assinatura diferente da APK oficial Android TV testada. O Android bloqueia a atualização sobreposta. O projeto não remove nem substitui automaticamente o pacote de fábrica e não promete contornar certificação ou DRM.
+- Apple TV 14.3.1 falhou no login nessa unidade; a atualização preservando dados para 17.0.5 resolveu a autenticação. Reprodução prolongada ainda deve ser registrada separadamente.

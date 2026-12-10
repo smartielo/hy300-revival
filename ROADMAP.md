@@ -11,7 +11,8 @@
 ## P1 — compatibilidade e estabilidade
 
 - Importação voluntária de logcat filtrado por pacote via ADB.
-- Matriz de compatibilidade por Android/ABI/WebView/Play Services/DRM.
+- Ampliar a matriz iniciada em `docs/APP_COMPATIBILITY_VALIDATION.md` por Android/ABI/WebView/Play Services/DRM.
+- Investigar o Netflix de fábrica sem removê-lo, separando assinatura do firmware, certificação, ESN e DRM.
 - Tela de detalhes por aplicativo com versão, min/target SDK e ABI conhecida.
 - Testes instrumentados de foco e navegação em emulador TV.
 - Catálogo comunitário, versionado, de integrações por variante de firmware.

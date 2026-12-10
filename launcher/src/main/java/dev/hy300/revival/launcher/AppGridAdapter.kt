@@ -1,6 +1,7 @@
 package dev.hy300.revival.launcher
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -31,7 +32,8 @@ class AppGridAdapter(
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }
             val label = TextView(context).apply {
-                setTextColor(Color.parseColor("#F2F7FC"))
+                setTextColor(tileTextColors())
+                isDuplicateParentStateEnabled = true
                 textSize = 12.5f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
@@ -71,9 +73,22 @@ class AppGridAdapter(
 
     private fun tileBackground(focused: Boolean) = GradientDrawable().apply {
         cornerRadius = dp(11).toFloat()
-        setColor(Color.parseColor(if (focused) "#174C6A" else "#101C2C"))
-        setStroke(dp(if (focused) 2 else 1), Color.parseColor(if (focused) "#B9EAFF" else "#263B54"))
+        setColor(Color.parseColor(if (focused) "#B9EAFF" else "#101C2C"))
+        setStroke(dp(if (focused) 2 else 1), Color.parseColor(if (focused) "#FFFFFF" else "#263B54"))
     }
+
+    private fun tileTextColors() = ColorStateList(
+        arrayOf(
+            intArrayOf(android.R.attr.state_pressed),
+            intArrayOf(android.R.attr.state_selected),
+            intArrayOf(),
+        ),
+        intArrayOf(
+            Color.parseColor("#07111D"),
+            Color.parseColor("#07111D"),
+            Color.parseColor("#F2F7FC"),
+        ),
+    )
 
     private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density + 0.5f).toInt()
     private data class Holder(val icon: ImageView, val label: TextView)
