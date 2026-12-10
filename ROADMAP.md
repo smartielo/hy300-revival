@@ -12,7 +12,7 @@
 
 - Importação voluntária de logcat filtrado por pacote via ADB.
 - Ampliar a matriz iniciada em `docs/APP_COMPATIBILITY_VALIDATION.md` por Android/ABI/WebView/Play Services/DRM.
-- Investigar o Netflix de fábrica sem removê-lo, separando assinatura do firmware, certificação, ESN e DRM.
+- Validar abertura/login/reprodução no Netflix de fábrica; o conflito entre sua assinatura e a atualização 13.2.3 já foi confirmado sem remover o pacote.
 - Tela de detalhes por aplicativo com versão, min/target SDK e ABI conhecida.
 - Testes instrumentados de foco e navegação em emulador TV.
 - Catálogo comunitário, versionado, de integrações por variante de firmware.

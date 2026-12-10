@@ -18,7 +18,7 @@ Registro sanitizado da rodada realizada em uma unidade física HY300 em 2026-12-
 | Max | `com.wbd.stream` | 7.14.0.69 | login e reprodução confirmados | repetir após atualização futura |
 | Apple TV | `com.apple.atve.androidtv.appletv` | 17.0.5 (170500) | abertura e login confirmados após atualização | confirmar reprodução prolongada |
 | YouTube | pacote do YouTube para TV presente na unidade | 4.40.303 | reprodução confirmada | registrar o pacote em uma próxima coleta sanitizada |
-| Netflix | `com.netflix.ninja` | versão de fábrica 2.7 | atualização oficial mais nova recusada pelo Package Manager por assinatura incompatível | investigar a assinatura modificada pelo fornecedor sem remover o app de fábrica |
+| Netflix | `com.netflix.ninja` | versão de fábrica 2.7 | atualização 13.2.3 recusada pelo Package Manager por assinatura incompatível | validar o comportamento da versão de fábrica e avaliar somente alternativas reversíveis |
 
 Spotify e Pluto TV ficaram deliberadamente fora desta rodada.
 
@@ -30,9 +30,13 @@ A atualização foi aplicada com `adb install-multiple -r`, usando somente `base
 
 ## Netflix
 
-Uma APK Android TV compatível com API/ABI foi examinada, mas a atualização sobre o aplicativo de fábrica foi rejeitada por certificado diferente. Isso indica que o firmware distribui uma variante assinada por outra chave, não que a APK nova seja incompatível com Android ou ARMv7.
+O APK de fábrica foi preservado em armazenamento privado ignorado pelo Git e comparado localmente com a atualização Android TV 13.2.3 (27285). Ambos usam o pacote `com.netflix.ninja` e a activity `com.netflix.ninja.MainActivity`. A atualização declara API mínima 24 e código nativo `armeabi-v7a`, portanto esses requisitos básicos são atendidos pelo Android 11/API 30 e userspace ARMv7 desta unidade.
 
-Não foi feita desinstalação, substituição forçada, limpeza de dados nem tentativa de contornar DRM/certificação. Remover a versão de fábrica poderia dificultar restauração e não garantiria reprodução, pois Netflix também pode depender de certificação do dispositivo, ESN e DRM. A próxima investigação deve primeiro preservar o pacote de fábrica e coletar evidências sanitizadas.
+Os certificados, entretanto, são diferentes: a versão de fábrica apresentou SHA-256 `465983f7791f2abeb43ea2cbdc7f21a8260b72bc08a55c839fc1a43bc741a81e`, enquanto a atualização apresentou `363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b`. Isso confirma a causa do erro do Package Manager: o Android não permite que um APK assinado por uma chave substitua o mesmo pacote assinado por outra. A assinatura antiga do APK de fábrica também usa algoritmo legado e não deve ser reproduzida pelo projeto.
+
+Não foi feita desinstalação, substituição forçada, limpeza de dados, reempacotamento nem tentativa de contornar DRM/certificação. Trocar o nome do pacote ou reassinar o aplicativo não constitui atualização confiável e pode quebrar verificações internas. Remover a versão de fábrica poderia dificultar restauração e não garantiria reprodução, pois Netflix também pode depender de certificação do dispositivo, ESN e DRM.
+
+Próxima validação segura: abrir a versão de fábrica, registrar somente o estágio alcançado (abertura, login e reprodução) e observar mensagens visíveis, sem coletar conta, ESN ou identificadores. Qualquer teste que esconda o pacote de sistema ou instale outro APK exige autorização explícita, comandos apresentados previamente e restauração comprovada; não será automatizado.
 
 ## Play Store e método de instalação
 
