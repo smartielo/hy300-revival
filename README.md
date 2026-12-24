@@ -76,7 +76,13 @@ Para testar no aparelho, siga [`docs/HARDWARE_VALIDATION.md`](docs/HARDWARE_VALI
 
 ## Estado e limites
 
-O código compila e os testes locais cobrem formatação, categorias de compatibilidade e ordenação. Em uma unidade física Android 11/armeabi-v7a já foram validados instalação, abertura, controle remoto, clique curto, favoritos por long-press, rolagem da grade, seletor HOME, coleta sanitizada, baseline debug e reprodução em quatro serviços. Apple TV autentica após atualização para 17.0.5; Netflix continua pendente por conflito de assinatura do pacote de fábrica. HDMI, reprodução prolongada, Widevine, GPU e comportamento persistente como HOME padrão ainda precisam de validação. Consulte [`docs/INITIAL_REPORT.md`](docs/INITIAL_REPORT.md) e [`ROADMAP.md`](ROADMAP.md).
+Em uma unidade física com Android 11 e ARMv7, foram validados o controle remoto, os favoritos, a rolagem da grade, o seletor HOME e o diagnóstico local. Os testes automatizados cobrem formatação de relatórios, classificação de compatibilidade e ordenação de aplicativos.
+
+- **Disney+, Prime Video, Max e YouTube:** reprodução confirmada nessa unidade.
+- **Apple TV:** autenticação confirmada na versão 17.0.5. Ainda falta validar a reprodução prolongada.
+- **Netflix:** a versão de fábrica 2.7 retornou `UI-113` e indicou `SDK 2.0`, abaixo do mínimo suportado. O Android recusou a atualização para TV por conflito de assinatura. O cliente móvel 9.95.0 foi instalado em paralelo e abriu, mas a reprodução retornou o erro `5.0`. A causa desse erro segue indeterminada.
+
+Ainda faltam testes de HDMI, Widevine, GPU, persistência como HOME padrão e validação em outras variantes do HY300. Consulte o [relatório de testes em aparelho](docs/APP_COMPATIBILITY_VALIDATION.md) e o [roadmap](ROADMAP.md).
 
 ## Licença
 
